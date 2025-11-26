@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌊 Sistema Hidrotérmico - Análise Completa</title>
+    
+    <!-- Plotly para gráficos interativos -->
+    <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #0066CC 0%, #004C99 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 350px 1fr;
+            gap: 0;
+            min-height: 800px;
+        }
+
+        .sidebar {
+            background: #f8f9fa;
+            padding: 30px;
+            border-right: 2px solid #e0e0e0;
+            overflow-y: auto;
+            max-height: 800px;
+        }
+
+        .content {
+            padding: 30px;
+            overflow-y: auto;
+            max-height: 800px;
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+            font-size: 0.95em;
+        }
+
+        .control-group .value-display {
+            display: inline-block;
+            float: right;
+            color: #0066CC;
+            font-weight: bold;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            height: 8px;
+            border-radius: 5px;
+            background: #d3d3d3;
+            outline: none;
+            -webkit-appearance: none;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #0066CC;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        input[type="range"]::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #0066CC;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            background: white;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            background: linear-gradient(135deg, #00AA44 0%, #008833 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 20px;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,170,68,0.3);
+        }
+
+        .btn:active {
+            transform: translateY(0);
+        }
+
+        .btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        .results-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s;
+        }
+
+        .result-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        .result-card.green {
+            background: linear-gradient(135deg, #00AA44 0%, #008833 100%);
+        }
+
+        .result-card.blue {
+            background: linear-gradient(135deg, #0066CC 0%, #004C99 100%);
+        }
+
+        .result-card.orange {
+            background: linear-gradient(135deg, #FF9500 0%, #FF6B00 100%);
+        }
+
+        .result-card.red {
+            background: linear-gradient(135deg, #FF5733 0%, #C70039 100%);
+        }
+
+        .result-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .result-card .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .result-card .value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .result-card .unit {
+            font-size: 0.8em;
+            opacity: 0.8;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .tab {
+            padding: 12px 24px;
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: 600;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .tab.active {
+            color: #0066CC;
+            border-bottom-color: #0066CC;
+        }
+
+        .tab:hover {
+            color: #0066CC;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.5s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .chart-container {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 50px;
+            font-size: 1.2em;
+            color: #666;
+        }
+
+        .loading.active {
+            display: block;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #0066CC;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-left: 10px;
+        }
+
+        .badge.success {
+            background: #00AA44;
+            color: white;
+        }
+
+        .badge.warning {
+            background: #FFB300;
+            color: white;
+        }
+
+        .badge.danger {
+            background: #FF5733;
+            color: white;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 4px solid #0066CC;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 5px;
+        }
+
+        .info-box strong {
+            color: #0066CC;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .sidebar {
+                border-right: none;
+                border-bottom: 2px solid #e0e0e0;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <h1>🌊 Sistema Hidrotérmico Integrado</h1>
+            <p>Análise Completa de Mini-Hidrelétrica | Fenômenos de Transporte</p>
+        </div>
+
+        <div class="main-content">
+            <!-- Sidebar com controles -->
+            <div class="sidebar">
+                <h3 style="margin-bottom: 20px; color: #0066CC;">⚙️ Parâmetros do Sistema</h3>
+                
+                <div class="control-group">
+                    <label>
+                        Altura do Reservatório
+                        <span class="value-display" id="altura-value">50 m</span>
+                    </label>
+                    <input type="range" id="altura" min="10" max="100" value="50" step="1">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Vazão
+                        <span class="value-display" id="vazao-value">0.50 m³/s</span>
+                    </label>
+                    <input type="range" id="vazao" min="0.1" max="2.0" value="0.5" step="0.05">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Diâmetro da Tubulação
+                        <span class="value-display" id="diametro-value">0.50 m</span>
+                    </label>
+                    <input type="range" id="diametro" min="0.2" max="1.0" value="0.5" step="0.05">
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Comprimento da Tubulação
+                        <span class="value-display" id="comprimento-value">200 m</span>
+                    </label>
+                    <input type="range" id="comprimento" min="50" max="500" value="200" step="10">
+                </div>
+
+                <div class="control-group">
+                    <label>Material da Tubulação</label>
+                    <select id="material">
+                        <option value="aço_comercial">Aço Comercial</option>
+                        <option value="aço_galvanizado">Aço Galvanizado</option>
+                        <option value="ferro_fundido">Ferro Fundido</option>
+                        <option value="pvc">PVC</option>
+                        <option value="concreto">Concreto</option>
+                    </select>
+                </div>
+
+                <div class="control-group">
+                    <label>
+                        Temperatura da Água
+                        <span class="value-display" id="temp-value">25°C</span>
+                    </label>
+                    <input type="range" id="temperatura" min="5" max="40" value="25" step="1">
+                </div>
+
+                <button class="btn" id="calcular-btn" onclick="analisarSistema()">
+                    🚀 CALCULAR AGORA
+                </button>
+
+                <div class="info-box" style="margin-top: 20px;">
+                    <strong>💡 Dica:</strong> Ajuste os parâmetros e clique em calcular para ver os resultados em tempo real!
+                </div>
+            </div>
+
+            <!-- Conteúdo principal -->
+            <div class="content">
+                <!-- Loading -->
+                <div class="loading" id="loading">
+                    <div class="spinner"></div>
+                    <p>Calculando sistema...</p>
+                </div>
+
+                <!-- Alerts -->
+                <div id="alerts"></div>
+
+                <!-- Resultados principais -->
+                <div id="results-main" style="display: none;">
+                    <h2 style="margin-bottom: 20px; color: #333;">📊 Resultados Principais</h2>
+                    
+                    <div class="results-grid">
+                        <div class="result-card green">
+                            <div class="icon">⚡</div>
+                            <div class="label">Potência Elétrica</div>
+                            <div class="value" id="potencia-value">0</div>
+                            <div class="unit">kW</div>
+                        </div>
+
+                        <div class="result-card blue">
+                            <div class="icon">🎯</div>
+                            <div class="label">Eficiência Global</div>
+                            <div class="value" id="eficiencia-value">0</div>
+                            <div class="unit">%</div>
+                        </div>
+
+                        <div class="result-card orange">
+                            <div class="icon">💰</div>
+                            <div class="label">Receita Anual</div>
+                            <div class="value" id="receita-value">$0</div>
+                            <div class="unit">por ano</div>
+                        </div>
+
+                        <div class="result-card red">
+                            <div class="icon">🌊</div>
+                            <div class="label">Número de Reynolds</div>
+                            <div class="value" id="reynolds-value">0</div>
+                            <div class="unit"><span id="regime-badge"></span></div>
+                        </div>
+                    </div>
+
+                    <!-- Tabs para diferentes análises -->
+                    <div class="tabs">
+                        <button class="tab active" onclick="showTab('geral')">📈 Visão Geral</button>
+                        <button class="tab" onclick="showTab('detalhes')">🔍 Detalhes</button>
+                        <button class="tab" onclick="showTab('graficos')">📊 Gráficos</button>
+                        <button class="tab" onclick="showTab('energia')">⚡ Energia</button>
+                    </div>
+
+                    <!-- Tab: Visão Geral -->
+                    <div id="tab-geral" class="tab-content active">
+                        <div class="chart-container">
+                            <h3>Distribuição de Energia</h3>
+                            <div id="chart-energia-dist"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Detalhes -->
+                    <div id="tab-detalhes" class="tab-content">
+                        <div class="chart-container">
+                            <h3>📋 Análise Detalhada</h3>
+                            <div id="detalhes-content"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Gráficos -->
+                    <div id="tab-graficos" class="tab-content">
+                        <div class="chart-container">
+                            <h3>Diagrama de Moody</h3>
+                            <div id="chart-moody"></div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Energia -->
+                    <div id="tab-energia" class="tab-content">
+                        <div class="chart-container">
+                            <h3>Balanço Energético</h3>
+                            <div id="chart-energia"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
